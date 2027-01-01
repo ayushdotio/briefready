@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BriefReady contract v1",
+  "$ref": "#/$defs/AnalyzeResponse",
+  "$defs": {
+    "Category": {
+      "enum": [
+        "deliverable",
+        "feature",
+        "constraint",
+        "deadline",
+        "responsibility",
+        "content",
+        "other"
+      ]
+    },
+    "Status": {
+      "enum": [
+        "confirmed",
+        "unclear",
+        "missing"
+      ]
+    },
+    "ProposedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "label",
+        "status",
+        "value",
+        "source_quote",
+        "note"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ExtractedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "label",
+        "status",
+        "value",
+        "source_quote",
+        "note",
+        "start_idx",
+        "end_idx",
+        "verified_by_code",
+        "downgrade_reason",
+        "edited_by_user"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_idx": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end_idx": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "verified_by_code": {
+          "type": "boolean"
+        },
+        "downgrade_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edited_by_user": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "missing"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "source_quote": {
+                "type": "null"
+              },
+              "start_idx": {
+                "type": "null"
+              },
+              "end_idx": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              },
+              "edited_by_user": {
+                "const": false
+              }
+            },
+            "required": [
+              "status",
+              "edited_by_user"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "source_quote": {
+                "type": "string"
+              },
+              "start_idx": {
+                "type": "integer"
+              },
+              "end_idx": {
+                "type": "integer"
+              },
+              "verified_by_code": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "downgrade_reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "downgrade_reason"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "unclear"
+              },
+              "value": {
+                "type": "null"
+              },
+              "verified_by_code": {
+                "const": false
+              },
+              "start_idx": {
+                "type": "null"
+              },
+              "end_idx": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ProposedContradiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote_a",
+        "source_a",
+        "quote_b",
+        "source_b",
+        "explanation"
+      ],
+      "properties": {
+        "quote_a": {
+          "type": "string"
+        },
+        "source_a": {
+          "enum": [
+            "original",
+            "reply"
+          ]
+        },
+        "quote_b": {
+          "type": "string"
+        },
+        "source_b": {
+          "enum": [
+            "original",
+            "reply"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      }
+    },
+    "ContradictionFlag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "quote_a",
+        "source_a",
+        "start_a",
+        "end_a",
+        "quote_b",
+        "source_b",
+        "start_b",
+        "end_b",
+        "explanation",
+        "verified_both_quotes",
+        "user_decision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "quote_a": {
+          "type": "string"
+        },
+        "source_a": {
+          "enum": [
+            "original",
+            "reply"
+          ]
+        },
+        "start_a": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_a": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quote_b": {
+          "type": "string"
+        },
+        "source_b": {
+          "enum": [
+            "original",
+            "reply"
+          ]
+        },
+        "start_b": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_b": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "verified_both_quotes": {
+          "const": true
+        },
+        "user_decision": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "dismissed"
+          ]
+        }
+      }
+    },
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "impact",
+        "rationale",
+        "item_ids",
+        "contradiction_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "impact": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contradiction_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readiness_confirmed",
+        "readiness_total",
+        "high_impact_blockers"
+      ],
+      "properties": {
+        "readiness_confirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "readiness_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high_impact_blockers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ProposedDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "item_id",
+        "category",
+        "field",
+        "old_value",
+        "new_value",
+        "new_status",
+        "reply_quote",
+        "start_idx",
+        "end_idx",
+        "verified_by_code",
+        "resolves_contradiction_ids",
+        "user_decision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "field": {
+          "type": "string"
+        },
+        "old_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_value": {
+          "type": "string"
+        },
+        "new_status": {
+          "enum": [
+            "confirmed",
+            "unclear"
+          ]
+        },
+        "reply_quote": {
+          "type": "string"
+        },
+        "start_idx": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end_idx": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "verified_by_code": {
+          "type": "boolean"
+        },
+        "resolves_contradiction_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "user_decision": {
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "ChangeLogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "diff_id",
+        "item_id",
+        "field",
+        "old_value",
+        "new_value",
+        "reply_quote",
+        "decision",
+        "decided_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "diff_id": {
+          "type": "string"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "old_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_value": {
+          "type": "string"
+        },
+        "reply_quote": {
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "accepted",
+            "rejected"
+          ]
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "AnalyzeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      }
+    },
+    "AnalyzeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "contradictions",
+        "questions",
+        "readiness_confirmed",
+        "readiness_total",
+        "high_impact_blockers"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExtractedItem"
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContradictionFlag"
+          }
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          }
+        },
+        "readiness_confirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "readiness_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high_impact_blockers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ReplyUpdateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_text",
+        "current_brief",
+        "reply_text"
+      ],
+      "properties": {
+        "original_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "current_brief": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "contradictions"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ExtractedItem"
+              }
+            },
+            "contradictions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ContradictionFlag"
+              }
+            }
+          }
+        },
+        "reply_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        }
+      }
+    },
+    "ReplyUpdateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposed_diffs",
+        "new_contradictions",
+        "readiness_if_all_accepted"
+      ],
+      "properties": {
+        "proposed_diffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProposedDiff"
+          }
+        },
+        "new_contradictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContradictionFlag"
+          }
+        },
+        "readiness_if_all_accepted": {
+          "$ref": "#/$defs/Readiness"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "EMPTY_INPUT",
+                "INPUT_TOO_LONG",
+                "INVALID_REQUEST",
+                "RATE_LIMITED",
+                "AI_INVALID_OUTPUT",
+                "AI_UNAVAILABLE",
+                "AI_TIMEOUT",
+                "INTERNAL_ERROR"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

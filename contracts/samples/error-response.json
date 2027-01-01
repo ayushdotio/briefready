@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "INPUT_TOO_LONG",
+    "message": "Request must be 5,000 characters or fewer."
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "items": [
+    {
+      "id": "item_1",
+      "category": "deliverable",
+      "label": "E-commerce website",
+      "status": "confirmed",
+      "value": "E-commerce website",
+      "source_quote": "e-commerce website",
+      "note": null,
+      "start_idx": 16,
+      "end_idx": 34,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_2",
+      "category": "feature",
+      "label": "Payment integration",
+      "status": "confirmed",
+      "value": "Payment integration",
+      "source_quote": "payment integration",
+      "note": null,
+      "start_idx": 40,
+      "end_idx": 59,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_3",
+      "category": "feature",
+      "label": "Blog",
+      "status": "confirmed",
+      "value": "Separate blog",
+      "source_quote": "separate blog",
+      "note": null,
+      "start_idx": 103,
+      "end_idx": 116,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_4",
+      "category": "feature",
+      "label": "Customer login",
+      "status": "confirmed",
+      "value": "Customer login",
+      "source_quote": "customer login",
+      "note": null,
+      "start_idx": 121,
+      "end_idx": 135,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_5",
+      "category": "constraint",
+      "label": "Visual style",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "modern",
+      "note": "No reference design or style given.",
+      "start_idx": 9,
+      "end_idx": 15,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_6",
+      "category": "constraint",
+      "label": "Complexity and scope",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "simple",
+      "note": "'Simple' is not measurable.",
+      "start_idx": 69,
+      "end_idx": 75,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_7",
+      "category": "deadline",
+      "label": "Delivery deadline",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "ASAP",
+      "note": "No calendar date given.",
+      "start_idx": 151,
+      "end_idx": 155,
+      "verified_by_code": true,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_8",
+      "category": "feature",
+      "label": "Payment gateway",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null,
+      "start_idx": null,
+      "end_idx": null,
+      "verified_by_code": false,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_9",
+      "category": "content",
+      "label": "Content and image owner",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null,
+      "start_idx": null,
+      "end_idx": null,
+      "verified_by_code": false,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_10",
+      "category": "responsibility",
+      "label": "Hosting, domain and admin dashboard",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null,
+      "start_idx": null,
+      "end_idx": null,
+      "verified_by_code": false,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    },
+    {
+      "id": "item_11",
+      "category": "other",
+      "label": "Budget and definition of done",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null,
+      "start_idx": null,
+      "end_idx": null,
+      "verified_by_code": false,
+      "downgrade_reason": null,
+      "edited_by_user": false
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "contra_1",
+      "quote_a": "one-page site",
+      "source_a": "original",
+      "start_a": 81,
+      "end_a": 94,
+      "quote_b": "separate blog",
+      "source_b": "original",
+      "start_b": 103,
+      "end_b": 116,
+      "explanation": "A one-page site may not allow for a separate blog.",
+      "verified_both_quotes": true,
+      "user_decision": "pending"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_1",
+      "text": "Should this be a single page, or multiple pages with a separate blog and login?",
+      "impact": "high",
+      "rationale": "Changes the site architecture.",
+      "item_ids": [
+        "item_3",
+        "item_4"
+      ],
+      "contradiction_id": "contra_1"
+    },
+    {
+      "id": "q_2",
+      "text": "What date do you mean by 'ASAP'?",
+      "impact": "high",
+      "rationale": "Sets the timeline.",
+      "item_ids": [
+        "item_7"
+      ],
+      "contradiction_id": null
+    },
+    {
+      "id": "q_3",
+      "text": "Which payment gateway do you want, and who owns the merchant account?",
+      "impact": "high",
+      "rationale": "Affects integration work and account setup.",
+      "item_ids": [
+        "item_8"
+      ],
+      "contradiction_id": null
+    },
+    {
+      "id": "q_4",
+      "text": "What is the budget, and what must be true for the project to count as done?",
+      "impact": "high",
+      "rationale": "Sets the limit of the scope.",
+      "item_ids": [
+        "item_11"
+      ],
+      "contradiction_id": null
+    },
+    {
+      "id": "q_5",
+      "text": "Who will provide product photos, descriptions and blog content?",
+      "impact": "medium",
+      "rationale": "Missing content can delay launch.",
+      "item_ids": [
+        "item_9"
+      ],
+      "contradiction_id": null
+    },
+    {
+      "id": "q_6",
+      "text": "Is there a website whose style you would like us to follow?",
+      "impact": "medium",
+      "rationale": "Reduces design rework.",
+      "item_ids": [
+        "item_5"
+      ],
+      "contradiction_id": null
+    }
+  ],
+  "readiness_confirmed": 4,
+  "readiness_total": 11,
+  "high_impact_blockers": 4
+}

@@ -1,0 +1,72 @@
+{
+  "proposed_diffs": [
+    {
+      "id": "diff_1",
+      "item_id": null,
+      "category": "constraint",
+      "field": "Page structure",
+      "old_value": null,
+      "new_value": "Multi-page",
+      "new_status": "confirmed",
+      "reply_quote": "Multi-page is fine",
+      "start_idx": 0,
+      "end_idx": 18,
+      "verified_by_code": true,
+      "resolves_contradiction_ids": [
+        "contra_1"
+      ],
+      "user_decision": "pending"
+    },
+    {
+      "id": "diff_2",
+      "item_id": "item_8",
+      "category": "feature",
+      "field": "Payment gateway",
+      "old_value": null,
+      "new_value": "Razorpay",
+      "new_status": "confirmed",
+      "reply_quote": "use Razorpay",
+      "start_idx": 20,
+      "end_idx": 32,
+      "verified_by_code": true,
+      "resolves_contradiction_ids": [],
+      "user_decision": "pending"
+    },
+    {
+      "id": "diff_3",
+      "item_id": "item_7",
+      "category": "deadline",
+      "field": "Delivery deadline",
+      "old_value": null,
+      "new_value": "20 February 2027",
+      "new_status": "confirmed",
+      "reply_quote": "launch by 20 February 2027",
+      "start_idx": 34,
+      "end_idx": 60,
+      "verified_by_code": true,
+      "resolves_contradiction_ids": [],
+      "user_decision": "pending"
+    },
+    {
+      "id": "diff_4",
+      "item_id": "item_9",
+      "category": "content",
+      "field": "Content and image owner",
+      "old_value": null,
+      "new_value": "Client will share product photos; other content not stated",
+      "new_status": "unclear",
+      "reply_quote": "I will share product photos",
+      "start_idx": 62,
+      "end_idx": 89,
+      "verified_by_code": true,
+      "resolves_contradiction_ids": [],
+      "user_decision": "pending"
+    }
+  ],
+  "new_contradictions": [],
+  "readiness_if_all_accepted": {
+    "readiness_confirmed": 7,
+    "readiness_total": 12,
+    "high_impact_blockers": 1
+  }
+}
