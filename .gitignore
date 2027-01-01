@@ -1,0 +1,62 @@
+# Environment variables & secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js / Frontend (React + Vite) / Server (Express)
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+coverage/
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.local
+
+# Python / AI Service (FastAPI + Pydantic v2) / Eval
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.Python
+pip-wheel-metadata/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs & temporary files
+logs/
+*.log
+tmp/
+temp/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editors / IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~

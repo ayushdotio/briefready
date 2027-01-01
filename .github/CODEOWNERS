@@ -1,0 +1,30 @@
+# ==============================================================================
+# BriefReady — CODEOWNERS
+# Replace the placeholder GitHub handles below with each member's real handle.
+# Note: In GitHub CODEOWNERS, the last matching pattern takes precedence.
+# ==============================================================================
+
+# Default fallback (Group Leader + Backend/Security Lead)
+* @LOKESH_GITHUB_HANDLE @AYUSH_GITHUB_HANDLE
+
+# Shared contracts — requires review & approval from ALL FOUR team members
+/contracts/ @LOKESH_GITHUB_HANDLE @AYUSH_GITHUB_HANDLE @VARAD_GITHUB_HANDLE @PRAKHAR_GITHUB_HANDLE
+
+# Frontend & UX (Prakhar Raj)
+/frontend/ @PRAKHAR_GITHUB_HANDLE
+
+# Backend, Verification Engine & Security (Ayush Nirmal)
+/server/ @AYUSH_GITHUB_HANDLE
+
+# Core AI Pipeline (Lokesh Pravin Pawar)
+/ai-service/ @LOKESH_GITHUB_HANDLE
+
+# Optional PDF Export (Varad Gaikwad) — overrides /ai-service/ rule above
+/ai-service/app/pdf_export.py @VARAD_GITHUB_HANDLE
+
+# Research, Golden Dataset & Automated Evaluation (Varad Gaikwad)
+/eval/ @VARAD_GITHUB_HANDLE
+
+# Documentation & CI governance
+/docs/ @LOKESH_GITHUB_HANDLE @AYUSH_GITHUB_HANDLE @VARAD_GITHUB_HANDLE @PRAKHAR_GITHUB_HANDLE
+/.github/ @LOKESH_GITHUB_HANDLE @AYUSH_GITHUB_HANDLE

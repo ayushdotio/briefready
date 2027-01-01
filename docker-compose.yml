@@ -1,0 +1,74 @@
+# ==============================================================================
+# BriefReady — Local Multi-Service Docker Compose
+# Copy `.env.example` to `.env` before running:
+#   docker compose up --build
+# Note: Requires Dockerfiles inside frontend/, server/, and ai-service/
+# (to be added during Round 2: The Build).
+# ==============================================================================
+
+services:
+  ai-service:
+    build:
+      context: ./ai-service
+    container_name: briefready-ai-service
+    restart: unless-stopped
+    # Internal-only: intentionally NOT published to the host or browser
+    expose:
+      - "${AI_SERVICE_PORT:-8000}"
+    environment:
+      AI_SERVICE_PORT: "${AI_SERVICE_PORT:-8000}"
+      INTERNAL_API_SECRET: "${INTERNAL_API_SECRET}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-openai}"
+      LLM_MODEL: "${LLM_MODEL:-gpt-4o-mini}"
+      LLM_API_KEY: "${LLM_API_KEY}"
+      LLM_TIMEOUT_SECONDS: "${LLM_TIMEOUT_SECONDS:-12}"
+      LLM_MAX_REPAIR_RETRIES: "${LLM_MAX_REPAIR_RETRIES:-1}"
+    networks:
+      - briefready-net
+
+  server:
+    build:
+      context: ./server
+    container_name: briefready-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3001}:${PORT:-3001}"
+    environment:
+      PORT: "${PORT:-3001}"
+      NODE_ENV: "${NODE_ENV:-development}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:5173}"
+      AI_SERVICE_URL: "http://ai-service:${AI_SERVICE_PORT:-8000}"
+      INTERNAL_API_SECRET: "${INTERNAL_API_SECRET}"
+      MAX_INPUT_CHARS: "${MAX_INPUT_CHARS:-5000}"
+      REQUEST_TIMEOUT_MS: "${REQUEST_TIMEOUT_MS:-15000}"
+      RATE_LIMIT_WINDOW_MS: "${RATE_LIMIT_WINDOW_MS:-60000}"
+      RATE_LIMIT_MAX_REQUESTS: "${RATE_LIMIT_MAX_REQUESTS:-30}"
+      MONGODB_URI: "${MONGODB_URI:-}"
+    depends_on:
+      - ai-service
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:${PORT:-3001}/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - briefready-net
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: briefready-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:3001/api}"
+    depends_on:
+      - server
+    networks:
+      - briefready-net
+
+networks:
+  briefready-net:
+    driver: bridge

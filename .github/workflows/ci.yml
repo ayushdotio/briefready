@@ -1,0 +1,157 @@
+name: BriefReady CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    name: Secret & JSON Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure no .env files are committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "Error: A .env file is tracked in git. Remove it and use .env.example."
+            exit 1
+          fi
+          echo "OK: No secret .env files tracked."
+
+      - name: Validate JSON files in contracts/ and eval/
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          paths = list(pathlib.Path("contracts").rglob("*.json"))
+          golden = pathlib.Path("eval/golden_dataset.json")
+          if golden.exists():
+              paths.append(golden)
+          if not paths:
+              print("No JSON contract/eval files found yet — skipping.")
+              sys.exit(0)
+          failed = False
+          for p in sorted(paths):
+              try:
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print(f"OK: {p}")
+              except Exception as exc:
+                  print(f"INVALID JSON: {p} -> {exc}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
+
+  frontend:
+    name: Frontend (React + Vite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if frontend/package.json exists
+        id: check
+        run: |
+          if [ -f frontend/package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "frontend/package.json not found yet — skipping frontend checks."
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install, lint, test, and build frontend
+        if: steps.check.outputs.exists == 'true'
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run lint --if-present
+          npm run test --if-present
+          npm run build
+
+  server:
+    name: Server (Node.js + Express)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if server/package.json exists
+        id: check
+        run: |
+          if [ -f server/package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "server/package.json not found yet — skipping server checks."
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install, lint, and test server
+        if: steps.check.outputs.exists == 'true'
+        working-directory: server
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run lint --if-present
+          npm test --if-present
+
+  ai-service:
+    name: AI Service (Python + FastAPI)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if ai-service/requirements.txt exists
+        id: check
+        run: |
+          if [ -f ai-service/requirements.txt ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "ai-service/requirements.txt not found yet — skipping AI service checks."
+          fi
+
+      - name: Setup Python
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai-service/requirements.txt
+
+      - name: Install dependencies, compile check, and run pytest
+        if: steps.check.outputs.exists == 'true'
+        working-directory: ai-service
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ -d app ]; then python -m compileall -q app; fi
+          if [ -d tests ] && find tests -name 'test_*.py' | grep -q .; then
+            pytest
+          else
+            echo "No pytest tests found yet — skipping pytest."
+          fi
