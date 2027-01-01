@@ -33,6 +33,46 @@ class ExtractRequest(BaseModel):
     masked_text: str
 
 
+class ProposedContradiction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    quote_a: str
+    source_a: Literal["original", "reply"]
+    quote_b: str
+    source_b: Literal["original", "reply"]
+    explanation: str
+
+
+class ProposedQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    impact: Literal["high", "medium", "low"]
+    rationale: str
+    item_ids: list[str]
+    contradiction_index: int | None
+
+
 class ExtractResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     items: list[ProposedItem]
+
+class ExtractedItem(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+
+
+class ContradictionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    masked_text: str
+    items: list[ExtractedItem]
+    masked_reply: str | None = None
+
+
+class ContradictionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    contradictions: list[ProposedContradiction]
+    questions: list[ProposedQuestion]
