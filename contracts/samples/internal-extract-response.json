@@ -1,0 +1,92 @@
+{
+  "items": [
+    {
+      "category": "deliverable",
+      "label": "E-commerce website",
+      "status": "confirmed",
+      "value": "E-commerce website",
+      "source_quote": "e-commerce website",
+      "note": null
+    },
+    {
+      "category": "feature",
+      "label": "Payment integration",
+      "status": "confirmed",
+      "value": "Payment integration",
+      "source_quote": "payment integration",
+      "note": null
+    },
+    {
+      "category": "feature",
+      "label": "Blog",
+      "status": "confirmed",
+      "value": "Separate blog",
+      "source_quote": "separate blog",
+      "note": null
+    },
+    {
+      "category": "feature",
+      "label": "Customer login",
+      "status": "confirmed",
+      "value": "Customer login",
+      "source_quote": "customer login",
+      "note": null
+    },
+    {
+      "category": "constraint",
+      "label": "Visual style",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "modern",
+      "note": "No reference design or style given."
+    },
+    {
+      "category": "constraint",
+      "label": "Complexity and scope",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "simple",
+      "note": "'Simple' is not measurable."
+    },
+    {
+      "category": "deadline",
+      "label": "Delivery deadline",
+      "status": "unclear",
+      "value": null,
+      "source_quote": "ASAP",
+      "note": "No calendar date given."
+    },
+    {
+      "category": "feature",
+      "label": "Payment gateway",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null
+    },
+    {
+      "category": "content",
+      "label": "Content and image owner",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null
+    },
+    {
+      "category": "responsibility",
+      "label": "Hosting, domain and admin dashboard",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null
+    },
+    {
+      "category": "other",
+      "label": "Budget and definition of done",
+      "status": "missing",
+      "value": null,
+      "source_quote": null,
+      "note": null
+    }
+  ]
+}
