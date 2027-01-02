@@ -222,4 +222,60 @@ describe("aiClient", () => {
       }
     );
   });
+
+  it("checks /internal/health with secret and degrades gracefully on error", async () => {
+    await withFakeServer(
+      (req, res) => {
+        assert.equal(req.method, "GET");
+        assert.equal(req.url, "/internal/health");
+        assert.equal(req.headers["x-internal-secret"], "my-secret");
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: "ok", model_configured: true }));
+      },
+      async (url) => {
+        const client = createAiClient({ baseUrl: url, secret: "my-secret" });
+        const result = await client.health();
+        assert.deepEqual(result, { reachable: true, model_configured: true });
+      }
+    );
+
+    await withFakeServer(
+      (_req, res) => {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: { code: "INVALID_REQUEST" } }));
+      },
+      async (url) => {
+        const client = createAiClient({ baseUrl: url, secret: "wrong" });
+        const result = await client.health();
+        assert.deepEqual(result, { reachable: false, model_configured: false });
+      }
+    );
+  });
+
+  it("forwards optional contradictions to /internal/reply-extract", async () => {
+    let seenBody;
+    await withFakeServer(
+      async (req, res) => {
+        assert.equal(req.url, "/internal/reply-extract");
+        let raw = "";
+        for await (const chunk of req) raw += chunk;
+        seenBody = JSON.parse(raw);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ updates: [] }));
+      },
+      async (url) => {
+        const client = createAiClient({ baseUrl: url, secret: "s" });
+        await client.replyExtract({
+          masked_reply: "Multi-page is fine",
+          items: [],
+          contradictions: [{ id: "contra_1" }],
+        });
+        assert.deepEqual(seenBody, {
+          masked_reply: "Multi-page is fine",
+          items: [],
+          contradictions: [{ id: "contra_1" }],
+        });
+      }
+    );
+  });
 });

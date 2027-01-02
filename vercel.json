@@ -1,0 +1,38 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend/",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    },
+    "server": {
+      "root": "server/",
+      "framework": "express",
+      "entrypoint": "src/app.js",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ai-service",
+          "format": "url",
+          "env": "AI_SERVICE_URL"
+        }
+      ],
+      "functions": {
+        "src/app.js": {
+          "includeFiles": "../contracts/extraction.schema.json"
+        }
+      }
+    },
+    "ai-service": {
+      "root": "ai-service/",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "server" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

@@ -369,7 +369,123 @@ briefready/
 - **Lane Boundaries & AI Context:** See [ai-context/](file:///home/ayush/Development/BriefReady/ai-context) (`ayush.md`, `lokesh.md`, `prakhar.md`, `varad.md`) for each member's editable lane, hard rules, and pre-PR checklists.
 - **Secrets:** Never commit `.env` or API keys; use `.env.example`.
 
-> **Environment Note:** [.env.example](file:///home/ayush/Development/BriefReady/.env.example) and [docker-compose.yml](file:///home/ayush/Development/BriefReady/docker-compose.yml) are ready; copy `.env.example` to `.env` and fill in `INTERNAL_API_SECRET` and `LLM_API_KEY` before running services once `frontend/`, `server/`, and `ai-service/` are implemented.
+> **Environment Note:** [.env.example](file:///home/ayush/Development/BriefReady/.env.example) and [docker-compose.yml](file:///home/ayush/Development/BriefReady/docker-compose.yml) are ready; copy `.env.example` to `.env` before running locally.
+
+### Running Both Services Locally
+
+**Option 1 — Two terminals (fast dev loop, zero Docker needed)**
+
+Generate a shared secret once (use the exact same value in both terminals):
+
+```bash
+export INTERNAL_API_SECRET="$(node -e "console.log(require('crypto').randomBytes(24).toString('hex'))")"
+```
+
+Terminal 1 — **Python AI Service (`ai-service/`)**:
+
+```bash
+cd ai-service
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Use LLM_PROVIDER=fake for free offline testing matching contracts/samples/
+# Or set LLM_PROVIDER=openrouter, LLM_MODEL=..., and LLM_API_KEY=... for a real LLM
+INTERNAL_API_SECRET="$INTERNAL_API_SECRET" \
+LLM_PROVIDER=fake \
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Terminal 2 — **Node.js API Server (`server/`)**:
+
+```bash
+cd server
+npm install
+
+FRONTEND_ORIGIN=http://localhost:5173 \
+AI_SERVICE_URL=http://127.0.0.1:8000 \
+INTERNAL_API_SECRET="$INTERNAL_API_SECRET" \
+TRUST_PROXY=false \
+node server.js
+```
+
+Verify both services end-to-end by sending every file in `contracts/samples/*-request.json` and validating each response against `contracts/extraction.schema.json`:
+
+```bash
+# From repo root (defaults to http://localhost:3001)
+node server/scripts/smoke-test-samples.js
+# Or against a deployed URL:
+API_BASE_URL=https://briefready-server.onrender.com node server/scripts/smoke-test-samples.js
+```
+
+**Option 2 — Docker Compose** *(requires Dockerfiles for all services in `docker-compose.yml`)*
+
+```bash
+cp .env.example .env
+# Edit .env and set INTERNAL_API_SECRET (32+ chars for production) and LLM_API_KEY (or LLM_PROVIDER=fake)
+docker compose up --build ai-service server
+```
+
+### Deploying to Render (Two Web Services)
+
+Deploy the Python AI service **first**, then point the Node.js server at its `https://` URL.
+
+#### 1. `briefready-ai-service` (Python / FastAPI)
+
+| Render Setting | Value |
+| :--- | :--- |
+| **Root Directory** | `ai-service` |
+| **Runtime** | Python 3 (or Docker using `ai-service/Dockerfile`) |
+| **Build Command** | `pip install -r requirements.txt` |
+| **Start Command** | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| **Health Check Path** | *(leave blank or note `/internal/health` requires `X-Internal-Secret`)* |
+
+**Environment variables for `briefready-ai-service`:**
+
+| Variable | Required | Value / Notes |
+| :--- | :---: | :--- |
+| `INTERNAL_API_SECRET` | Yes | Random string, **32+ characters** (must match the Node server). Startup fails if blank. |
+| `LLM_PROVIDER` | No | `openrouter` (default) or `fake` (offline sample responses). |
+| `LLM_MODEL` | Yes *(unless `fake`)* | Model ID supported by OpenRouter with strict JSON Schema output (e.g. `openai/gpt-4o-mini`). |
+| `LLM_API_KEY` | Yes *(unless `fake`)* | OpenRouter API key. Never expose to frontend. |
+| `LLM_TIMEOUT_SECONDS` | No | Default `12` (shorter than Node's 15s timeout). Note: 1 retry can reach `2 × timeout`. |
+| `LLM_MAX_REPAIR_RETRIES` | No | Default `1`. |
+
+#### 2. `briefready-server` (Node.js / Express)
+
+| Render Setting | Value |
+| :--- | :--- |
+| **Root Directory** | *(repo root `.` so `server/Dockerfile` can copy `contracts/extraction.schema.json`)* |
+| **Runtime** | Docker |
+| **Dockerfile Path** | `server/Dockerfile` |
+| **Health Check Path** | `/api/health` |
+
+*(If using Render's native Node runtime instead of Docker, leave Root Directory at repo root, Build Command `npm --prefix server ci --omit=dev`, Start Command `node server/server.js`.)*
+
+**Environment variables for `briefready-server`:**
+
+| Variable | Required | Value / Notes |
+| :--- | :---: | :--- |
+| `NODE_ENV` | Yes | `production` (enforces `INTERNAL_API_SECRET` length `>= 32`). |
+| `PORT` | Auto | Render injects `PORT` (defaults to `3001`). |
+| `FRONTEND_ORIGIN` | Yes | Exact deployed frontend origin with **no trailing slash** (e.g. `https://briefready.vercel.app`). |
+| `AI_SERVICE_URL` | Yes | Deployed `https://` URL of `briefready-ai-service` (e.g. `https://briefready-ai-service.onrender.com`). **Must use `https://`** so `X-Internal-Secret` is encrypted in transit. |
+| `INTERNAL_API_SECRET` | Yes | **Exact same** 32+ character secret set on `briefready-ai-service`. |
+| `TRUST_PROXY` | Yes | `1` on Render (verify `req.ip` is the caller's address, not Render's proxy). |
+| `MAX_INPUT_CHARS` | No | Default `5000`. |
+| `REQUEST_TIMEOUT_MS` | No | Default `15000`. |
+| `RATE_LIMIT_WINDOW_MS` | No | Default `60000` (1 minute). |
+| `RATE_LIMIT_MAX_REQUESTS` | No | Default `30` POST requests per IP per window. |
+| `APP_VERSION` | No | Default `0.1.0` (returned by `GET /api/health`). |
+| `LLM_API_KEY` | No | Optional on `server/`; used only to report `model_configured` on `GET /api/health`. |
+
+#### 3. Post-Deploy Smoke Check
+
+```bash
+API_BASE_URL=https://briefready-server.onrender.com node server/scripts/smoke-test-samples.js
+```
+
+> **Free-tier tip:** Warm up both Render services before a live demo so cold starts do not trip Node's 15-second timeout.
 
 ---
 

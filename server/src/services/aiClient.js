@@ -79,7 +79,33 @@ export function createAiClient({
     return data;
   }
 
+  async function health(healthTimeoutMs = 2000) {
+    if (!normalizedBaseUrl) {
+      return { reachable: false, model_configured: false };
+    }
+    try {
+      const response = await fetch(`${normalizedBaseUrl}/internal/health`, {
+        method: "GET",
+        headers: {
+          "X-Internal-Secret": secret || "",
+        },
+        signal: AbortSignal.timeout(healthTimeoutMs),
+      });
+      if (!response.ok) {
+        return { reachable: false, model_configured: false };
+      }
+      const data = await response.json();
+      return {
+        reachable: data?.status === "ok",
+        model_configured: Boolean(data?.model_configured),
+      };
+    } catch {
+      return { reachable: false, model_configured: false };
+    }
+  }
+
   return {
+    health,
     extract(maskedText) {
       return postInternal(
         "/internal/extract",
@@ -98,10 +124,14 @@ export function createAiClient({
         validateInternalContradictionsResponse
       );
     },
-    replyExtract({ masked_reply, items }) {
+    replyExtract({ masked_reply, items, contradictions }) {
+      const payload = { masked_reply, items };
+      if (Array.isArray(contradictions)) {
+        payload.contradictions = contradictions;
+      }
       return postInternal(
         "/internal/reply-extract",
-        { masked_reply, items },
+        payload,
         validateInternalReplyExtractResponse
       );
     },

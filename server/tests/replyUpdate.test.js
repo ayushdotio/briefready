@@ -143,6 +143,9 @@ describe("POST /api/reply-update", () => {
         assert.equal(pythonRequests[1].url, "/internal/contradictions");
         assert.equal(pythonRequests[0].secret, "reply-secret");
         assert.equal(pythonRequests[1].secret, "reply-secret");
+        // /internal/reply-extract received existing contradictions for resolves_contradiction_ids
+        assert.equal(pythonRequests[0].body.contradictions.length, 1);
+        assert.equal(pythonRequests[0].body.contradictions[0].id, "contra_1");
         // /internal/contradictions received COPY (12 items) + masked_reply
         assert.equal(pythonRequests[1].body.items.length, 12);
         assert.equal(pythonRequests[1].body.masked_reply, sampleReplyRequest.reply_text);

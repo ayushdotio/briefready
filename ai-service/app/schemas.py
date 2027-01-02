@@ -1,10 +1,17 @@
 """Shapes from contracts/extraction.schema.json. Do not rename fields."""
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-Category = Literal["deliverable", "feature", "constraint", "deadline",
-                   "responsibility", "content", "other"]
+Category = Literal[
+    "deliverable",
+    "feature",
+    "constraint",
+    "deadline",
+    "responsibility",
+    "content",
+    "other",
+]
 Status = Literal["confirmed", "unclear", "missing"]
 
 
@@ -50,14 +57,21 @@ class ProposedQuestion(BaseModel):
     impact: Literal["high", "medium", "low"]
     rationale: str
     item_ids: list[str]
-    contradiction_index: int | None
+    contradiction_index: int | None = Field(default=None, ge=0)
 
 
 class ExtractResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     items: list[ProposedItem]
 
+
 class ExtractedItem(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+
+
+class ExistingContradiction(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     id: str
@@ -76,3 +90,29 @@ class ContradictionResponse(BaseModel):
 
     contradictions: list[ProposedContradiction]
     questions: list[ProposedQuestion]
+
+
+class ReplyExtractRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    masked_reply: str
+    items: list[ExtractedItem]
+    contradictions: list[ExistingContradiction] = Field(default_factory=list)
+
+
+class ReplyUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: str | None
+    category: Category
+    field: str
+    new_value: str
+    new_status: Literal["confirmed", "unclear"]
+    reply_quote: str
+    resolves_contradiction_ids: list[str] = Field(default_factory=list)
+
+
+class ReplyExtractResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    updates: list[ReplyUpdate]

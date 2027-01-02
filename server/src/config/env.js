@@ -87,6 +87,10 @@ export function getConfig(overrides = {}) {
     jsonBodyLimit: overrides.jsonBodyLimit ?? "200kb",
     version: overrides.version ?? (envVersion || "0.1.0"),
     modelConfigured,
+    modelConfiguredExplicit:
+      overrides.modelConfiguredExplicit !== undefined
+        ? Boolean(overrides.modelConfiguredExplicit)
+        : overrides.modelConfigured !== undefined,
     aiServiceUrl:
       overrides.aiServiceUrl !== undefined
         ? overrides.aiServiceUrl.trim().replace(/\/+$/, "")

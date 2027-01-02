@@ -28,7 +28,8 @@ services:
 
   server:
     build:
-      context: ./server
+      context: .
+      dockerfile: server/Dockerfile
     container_name: briefready-server
     restart: unless-stopped
     ports:
@@ -63,7 +64,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:3001/api}"
+      VITE_DEV_PROXY_TARGET: "http://server:${PORT:-3001}"
     depends_on:
       - server
     networks:

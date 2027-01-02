@@ -119,6 +119,43 @@ describe("BriefReady server API", () => {
         version: "0.1.0",
       });
     });
+
+    it("probes /internal/health when modelConfigured is not explicitly overridden", async () => {
+      const probePython = await startFakePythonServer((req, res) => {
+        if (req.url === "/internal/health" && req.headers["x-internal-secret"] === TEST_SECRET) {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ status: "ok", model_configured: true }));
+          return;
+        }
+        res.writeHead(404);
+        res.end();
+      });
+
+      const probeApp = createApp({
+        frontendOrigin: ALLOWED_ORIGIN,
+        version: "0.1.0",
+        aiServiceUrl: probePython.url,
+        internalApiSecret: TEST_SECRET,
+      });
+
+      const probeServer = await new Promise((resolve) => {
+        const s = probeApp.listen(0, "127.0.0.1", () => resolve(s));
+      });
+
+      try {
+        const res = await fetch(`http://127.0.0.1:${probeServer.address().port}/api/health`);
+        assert.equal(res.status, 200);
+        const body = await res.json();
+        assert.deepEqual(body, {
+          status: "ok",
+          model_configured: true,
+          version: "0.1.0",
+        });
+      } finally {
+        await new Promise((r, j) => probeServer.close((e) => (e ? j(e) : r())));
+        await probePython.close();
+      }
+    });
   });
 
   describe("POST /api/analyze (real pipeline with fake Python server)", () => {

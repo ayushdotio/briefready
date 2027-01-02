@@ -38,10 +38,20 @@ export function createApiRouter(config) {
   });
 
   // GET /api/health
-  router.get("/health", (_req, res) => {
+  // Probes the internal Python AI service unless modelConfigured was explicitly
+  // overridden (e.g., in unit tests), keeping the exact 3-field public contract.
+  router.get("/health", async (_req, res) => {
+    let modelConfigured = config.modelConfigured;
+    if (!config.modelConfiguredExplicit) {
+      const aiHealth = await aiClient.health();
+      modelConfigured = aiHealth.reachable
+        ? aiHealth.model_configured
+        : false;
+    }
+
     res.status(200).json({
       status: "ok",
-      model_configured: config.modelConfigured,
+      model_configured: modelConfigured,
       version: config.version,
     });
   });
@@ -254,10 +264,12 @@ export function createApiRouter(config) {
         masker.mask(body.reply_text);
       const maskedCurrentBrief = maskStringsDeep(body.current_brief, masker);
 
-      // 6. Extract candidate reply updates (masked data only)
+      // 6. Extract candidate reply updates (masked data only, including
+      //    existing contradictions so AI can populate resolves_contradiction_ids)
       const { updates } = await aiClient.replyExtract({
         masked_reply: maskedReply,
         items: maskedCurrentBrief.items,
+        contradictions: maskedCurrentBrief.contradictions,
       });
 
       // 7. Verify each reply_quote against masked reply, resolve old_value /
