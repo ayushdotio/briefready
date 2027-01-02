@@ -258,28 +258,26 @@ flowchart LR
 
 | Endpoint | Method | Purpose & Key Payload Fields |
 | :--- | :--- | :--- |
-| `/api/analyze` | `POST` | Analyzes one pasted request (`<= 5,000` chars); returns `items[]`, `contradictions[]`, `questions[]`, `readiness_confirmed`, `readiness_total`, and `high_impact_blockers`. |
-| `/api/reply-update` | `POST` | Accepts `{ original_text, current_brief, reply_text }`; returns `proposed_diffs[]`, `new_contradictions[]`, and updated readiness counts awaiting user approval. |
-| `/api/export-pdf` | `POST` | Optional ReportLab endpoint turning the approved brief, checklist, and change log into a downloadable PDF stream. |
-| `/api/health` | `GET` | Deployment health probe returning API status, model configuration check, and version identifier. |
+| `/api/analyze` | `POST` | Accepts `AnalyzeRequest` (`<= 5,000` chars); returns `AnalyzeResponse` (`items[]`, `contradictions[]`, `questions[]`, `readiness_confirmed`, `readiness_total`, `high_impact_blockers`). |
+| `/api/reply-update` | `POST` | Accepts `ReplyUpdateRequest`; returns `ReplyUpdateResponse` (proposed diffs, new contradictions, updated readiness counts awaiting user approval). |
+| `/api/export-pdf` | `POST` | Optional ReportLab endpoint accepting `{ items, contradictions, change_log }` and returning `application/pdf`. |
+| `/api/health` | `GET` | Deployment health probe returning `{ "status": "ok", "model_configured": true, "version": "0.1.0" }`. |
 
-> **Internal Service Security:** Python FastAPI endpoints (`/internal/extract`, `/internal/contradictions`, `/internal/pdf`) are internal-only, unreachable from the browser, and accept requests only when carrying a shared secret from the Node.js gateway.
+**Standardized Error Codes (`ErrorResponse`):** `EMPTY_INPUT` (400), `INVALID_REQUEST` (400), `INPUT_TOO_LONG` (413), `RATE_LIMITED` (429), `AI_INVALID_OUTPUT` (502), `AI_UNAVAILABLE` (503), `AI_TIMEOUT` (504), `INTERNAL_ERROR` (500).
 
-### Core Data Schema Blueprint (Pydantic v2)
+> **Internal Service Security:** Python FastAPI endpoints (`POST /internal/extract`, `POST /internal/contradictions`, `POST /internal/reply-extract`, `POST /internal/pdf`) are internal-only, unreachable from the browser, and require the `X-Internal-Secret` header from the Node.js gateway. All text sent to Python is already PII-masked.
+>
+> **Analyze Order:** mask → extract → verify quotes → contradictions & questions → verify contradiction quotes → respond. Full contract details live in [contracts/api-contract.md](file:///home/ayush/Development/BriefReady/contracts/api-contract.md).
 
-- **`ExtractedItem`**:
-  - `id`
+### Core Data Schema Blueprint (Contract v1 / Pydantic v2)
+
+Defined formally in [contracts/extraction.schema.json](file:///home/ayush/Development/BriefReady/contracts/extraction.schema.json) with example payloads in [contracts/samples/](file:///home/ayush/Development/BriefReady/contracts/samples):
+
+- **`ProposedItem`** *(Python AI output)*: `category`, `label`, `status`, `value`, `source_quote`, `note`.
+- **`ExtractedItem`** *(after Node.js verification)*: adds backend-owned `id`, `start_idx`, `end_idx` *(UTF-16 JS string indices, `end_idx` exclusive)*, `verified_by_code`, `downgrade_reason`, and `edited_by_user`.
   - `category`: `deliverable | feature | constraint | deadline | responsibility | content | other`
-  - `label`
   - `status`: `confirmed | unclear | missing`
-  - `source_quote`
-  - `start_idx`, `end_idx` *(backend-populated)*
-  - `verified_by_code` *(boolean)*
-  - `downgrade_reason` *(optional)*
-- **`ContradictionFlag`**:
-  - `quote_a`, `quote_b`
-  - `verified_both_quotes` *(boolean)*
-  - `user_decision`: `pending | confirmed | dismissed`
+- **`ContradictionFlag`**: `quote_a`, `quote_b`, `verified_both_quotes`, and `user_decision` (`pending | confirmed | dismissed`). Unverified contradictions are **dropped by Node** and never reach the UI.
 
 ### Frontend 5-Panel Screen Specification
 
@@ -312,11 +310,11 @@ briefready/
 │   ├── lokesh.md
 │   ├── prakhar.md
 │   └── varad.md
-├── contracts/                  # SHARED: lock on Day 1 (changes need all 4 approvals)
-│   ├── api-contract.md         # Endpoint request/response shapes
-│   ├── extraction.schema.json  # ExtractedItem, ContradictionFlag schemas
-│   └── samples/                # Example request and response JSON
-├── frontend/                   # Owner: Prakhar
+├── contracts/                  # SHARED v1 (populated; changes need all 4 approvals)
+│   ├── api-contract.md         # Public & internal endpoint contracts + rules
+│   ├── extraction.schema.json  # JSON Schema (ProposedItem, ExtractedItem, etc.)
+│   └── samples/                # 6 sample request/response/error JSON payloads
+├── frontend/                   # Owner: Prakhar (awaiting Round 2 code)
 │   ├── src/
 │   │   ├── components/         # SplitScreen, BriefEditor, QuestionsPanel, ReplyDrawer
 │   │   ├── pages/
@@ -325,7 +323,7 @@ briefready/
 │   │   └── utils/
 │   ├── package.json
 │   └── vite.config.js
-├── server/                     # Owner: Ayush
+├── server/                     # Owner: Ayush (awaiting Round 2 code)
 │   ├── src/
 │   │   ├── routes/api.js
 │   │   ├── services/
@@ -336,7 +334,7 @@ briefready/
 │   │   └── config/
 │   ├── tests/
 │   └── package.json
-├── ai-service/                 # Owner: Lokesh (pdf_export.py: Varad)
+├── ai-service/                 # Owner: Lokesh (pdf_export.py: Varad; awaiting Round 2 code)
 │   ├── app/
 │   │   ├── main.py
 │   │   ├── ai_extractor.py
@@ -345,17 +343,19 @@ briefready/
 │   │   └── pdf_export.py       # Optional ReportLab export (Varad)
 │   ├── tests/
 │   └── requirements.txt
-├── eval/                       # Owner: Varad
+├── eval/                       # Owner: Varad (currently named evals/ locally)
 │   ├── golden_dataset.json
 │   ├── runner.py
 │   └── results/
-└── docs/
+└── docs/                       # Populated Round 1/2 documentation
     ├── architecture.md
-    ├── decisions.md            # Why we chose X
-    └── contributions.md        # Needed for Round 2 submission & AI disclosures
+    ├── BriefReady API Architecture and Team Build Plan.md
+    ├── decisions.md            # Decision log (why we chose X)
+    ├── testing.md              # Golden set & user feedback template
+    └── contributions.md        # Round 2 contributions & AI disclosures
 ```
 
-> **Current Scaffold Note:** The workspace is currently at the Round 1 → Round 2 scaffold stage (empty config/directory placeholders plus the populated `ai-context/` guides). Local root filenames currently present are `.gitIgnore`, `docker-compose.yaml`, and `evals/` — align them to `.gitignore`, `docker-compose.yml`, and `eval/` as implementation begins.
+> **Current Status:** Root configuration (`.gitignore`, `.env.example`, `docker-compose.yml`), `.github/` (`CODEOWNERS`, `pull_request_template.md`, `workflows/ci.yml`), `ai-context/`, `contracts/` (v1 + 6 sample JSON files), and `docs/` are all in place. Application directories (`frontend/`, `server/`, `ai-service/`) are ready for Round 2 implementation. The local evaluation directory is still named `evals/` and should be renamed to `eval/` to match `CODEOWNERS` and `ci.yml`.
 
 ### Team Workflow & Collaboration Rules
 
@@ -369,7 +369,7 @@ briefready/
 - **Lane Boundaries & AI Context:** See [ai-context/](file:///home/ayush/Development/BriefReady/ai-context) (`ayush.md`, `lokesh.md`, `prakhar.md`, `varad.md`) for each member's editable lane, hard rules, and pre-PR checklists.
 - **Secrets:** Never commit `.env` or API keys; use `.env.example`.
 
-> **Environment Note:** Runtime setup instructions, `.env.example` keys, and `docker-compose.yml` service definitions will be populated during Round 2: The Build. Planned environment variables include an LLM API key, an internal shared secret between `server/` and `ai-service/`, and optional MongoDB credentials if persistence beyond browser `localStorage` is enabled.
+> **Environment Note:** [.env.example](file:///home/ayush/Development/BriefReady/.env.example) and [docker-compose.yml](file:///home/ayush/Development/BriefReady/docker-compose.yml) are ready; copy `.env.example` to `.env` and fill in `INTERNAL_API_SECRET` and `LLM_API_KEY` before running services once `frontend/`, `server/`, and `ai-service/` are implemented.
 
 ---
 
@@ -516,7 +516,7 @@ Each round is judged independently out of **100 points**:
 
 ### AI Assistance Disclosure
 
-AI assistants (**ChatGPT, Claude, and Gemini**) were used during Round 1 for brainstorming, refining scope, and structuring the proposal. All four members of **Team Infinite Reboots** reviewed, verified, and own the final problem framing, architecture, module breakdown, and submission contents. Literature references were checked against their original sources by the team.
+AI assistants (**ChatGPT, Claude, and Gemini**) were used during Round 1 for brainstorming, refining scope, and structuring the proposal, and **Claude** was used to draft the repo structure, Git workflow, `ai-context/` files, `contracts/`, and `docs/` templates (tracked in [docs/contributions.md](file:///home/ayush/Development/BriefReady/docs/contributions.md)). All four members of **Team Infinite Reboots** reviewed, verified, and own the final problem framing, architecture, module breakdown, and submission contents. Literature references were checked against their original sources by the team.
 
 ### Open-Source Libraries, Build Window & Data Responsibility
 
