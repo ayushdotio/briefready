@@ -16,6 +16,9 @@ export function Header({
   hasBrief,
   onClearBrief,
   onGoHome,
+  user,
+  onOpenAuth,
+  onSignOut,
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -123,6 +126,32 @@ export function Header({
                 Cancel
               </button>
             </div>
+          )}
+
+          {user ? (
+            <div className="header-user" role="group" aria-label="Signed-in account">
+              <span
+                className="header-user-pill"
+                title={user.email || user.displayName || "Signed in"}
+              >
+                {user.displayName || user.email?.split("@")[0] || "Account"}
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                onClick={onSignOut}
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn-auth-pill"
+              onClick={onOpenAuth}
+            >
+              Sign in
+            </button>
           )}
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
+import { AuthPage } from "./components/AuthPage";
 import { BriefEditor } from "./components/BriefEditor";
 import { Header } from "./components/Header";
 import {
@@ -25,6 +26,7 @@ import {
   checkHealth,
   submitReplyUpdate,
 } from "./services/apiClient";
+import { signOutUser, subscribeToAuth } from "./services/firebase";
 import { MAX_INPUT_CHARS } from "./utils/formatters";
 import { computeReadinessSummary } from "./utils/readiness";
 import { buildCurrentBriefPayload } from "./utils/schemaSanitizer";
@@ -53,6 +55,10 @@ export default function App() {
   const initialSaved = useMemo(() => loadWorkspaceState(), []);
 
   const [theme, setTheme] = useState(() => loadTheme());
+  const [route, setRoute] = useState(() =>
+    typeof window !== "undefined" ? window.location.pathname : "/"
+  );
+  const [authUser, setAuthUser] = useState(null);
   const [healthStatus, setHealthStatus] = useState("checking");
   const [demoMode, setDemoMode] = useState(() => Boolean(initialSaved?.isDemo));
 
@@ -125,6 +131,38 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", theme);
     saveTheme(theme);
   }, [theme]);
+
+  // Listen to Firebase Auth state (no-op returning null if unconfigured)
+  useEffect(() => {
+    const unsubscribe = subscribeToAuth((user) => {
+      setAuthUser(user);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Keep lightweight client-side routing (/ , /login , /register) in sync
+  useEffect(() => {
+    const onPopState = () => setRoute(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = (path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setRoute(path);
+  };
+
+  const handleAuthSuccess = (user) => {
+    setAuthUser(user);
+    navigate("/");
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setAuthUser(null);
+  };
 
   const checkBackendHealth = () => {
     setHealthStatus("checking");
@@ -573,6 +611,16 @@ export default function App() {
     }, 60);
   };
 
+  if (route === "/login" || route === "/register") {
+    return (
+      <AuthPage
+        mode={route === "/register" ? "register" : "login"}
+        onNavigate={navigate}
+        onAuthSuccess={handleAuthSuccess}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <Header
@@ -586,7 +634,13 @@ export default function App() {
         }
         hasBrief={hasBrief}
         onClearBrief={handleClearBrief}
-        onGoHome={() => setActiveTab("input")}
+        onGoHome={() => {
+          navigate("/");
+          setActiveTab("input");
+        }}
+        user={authUser}
+        onOpenAuth={() => navigate("/login")}
+        onSignOut={handleSignOut}
       />
 
       <main className="app-main">
