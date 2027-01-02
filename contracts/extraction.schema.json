@@ -336,6 +336,45 @@
         }
       }
     },
+    "ProposedQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "impact",
+        "rationale",
+        "item_ids",
+        "contradiction_index"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "impact": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contradiction_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
     "Question": {
       "type": "object",
       "additionalProperties": false,
