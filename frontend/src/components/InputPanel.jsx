@@ -3,7 +3,6 @@ import { getFriendlyErrorHint } from "../services/apiClient";
 import { MAX_INPUT_CHARS } from "../utils/formatters";
 import {
   AlertTriangleIcon,
-  ShieldCheckIcon,
   SparklesIcon,
   ZapIcon,
 } from "./Icons";
@@ -33,19 +32,31 @@ export function InputPanel({
   return (
     <section className="input-panel" aria-labelledby="input-panel-heading">
       <div className="input-hero">
-        <div className="hero-eyebrow">
-          <ShieldCheckIcon size={14} />
-          <span>Evidence-backed project brief review</span>
-        </div>
         <h1 id="input-panel-heading" className="hero-title">
-          Turn messy client chats into a{" "}
-          <span className="hero-accent">verified draft brief</span>
+          Know the scope
+          <span className="hero-accent-line">
+            <span className="hero-accent">before you build</span>
+            <span className="hero-period">.</span>
+          </span>
         </h1>
         <p className="hero-subtitle">
-          Paste a single WhatsApp message, DM, or casual email. BriefReady extracts
-          requirements, verifies every quote deterministically, flags contradictions,
-          and drafts risk-ranked questions — zero logins required.
+          BriefReady turns a short client message into a brief you can both agree on.
         </p>
+
+        <div className="trust-pillars" aria-label="How BriefReady works">
+          <div className="pillar-card">
+            <h3>Paste</h3>
+            <p>Drop in your client&apos;s message exactly as it arrived.</p>
+          </div>
+          <div className="pillar-card">
+            <h3>Review</h3>
+            <p>See what is confirmed, unclear and missing.</p>
+          </div>
+          <div className="pillar-card">
+            <h3>Ask</h3>
+            <p>Copy the questions and send them yourself.</p>
+          </div>
+        </div>
       </div>
 
       <div className="privacy-banner" role="note">
@@ -189,33 +200,6 @@ export function InputPanel({
           </div>
         </div>
       </form>
-
-      <div className="trust-pillars" aria-label="How BriefReady verifies your brief">
-        <div className="pillar-card">
-          <span className="pillar-step">1</span>
-          <h3>Quote-Backed Proof</h3>
-          <p>
-            Every <strong>Confirmed</strong> item cites a verbatim span verified by
-            deterministic backend code. Unverified AI guesses are auto-downgraded.
-          </p>
-        </div>
-        <div className="pillar-card">
-          <span className="pillar-step">2</span>
-          <h3>Contradiction Detector</h3>
-          <p>
-            Spots conflicting instructions (like <em>one-page site</em> +{" "}
-            <em>separate blog</em>) with both quotes checked verbatim before flagging.
-          </p>
-        </div>
-        <div className="pillar-card">
-          <span className="pillar-step">3</span>
-          <h3>Client Reply Loop</h3>
-          <p>
-            Paste follow-up answers to review side-by-side diffs and keep an auditable
-            change history — nothing updates until you approve.
-          </p>
-        </div>
-      </div>
     </section>
   );
 }

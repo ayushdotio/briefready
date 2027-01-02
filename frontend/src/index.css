@@ -1,23 +1,28 @@
 :root {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  /* Light theme (default) */
-  --bg: #f6f8fb;
+  /* Light theme (default — airy editorial grid) */
+  --bg: #f8f9fc;
+  --grid-line: rgba(15, 23, 42, 0.055);
   --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
+  --surface-subtle: #f3f4f8;
   --surface-elevated: #ffffff;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #e6e8ef;
+  --border-strong: #d4d8e2;
 
-  --text: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text: #0e1118;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
 
-  --accent: #4338ca;
-  --accent-hover: #3730a3;
-  --accent-soft: #eef2ff;
-  --accent-border: #c7d2fe;
+  --ink: #0e1118;
+  --ink-fg: #ffffff;
+
+  --accent: #5548d9;
+  --accent-hover: #463ac4;
+  --accent-soft: #f2f1fd;
+  --accent-border: #d8d4fa;
 
   --confirmed-fg: #065f46;
   --confirmed-bg: #ecfdf5;
@@ -46,17 +51,18 @@
   --reply-bg: #eff6ff;
   --reply-border: #93c5fd;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 6px 20px -6px rgba(15, 23, 42, 0.1), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.24);
+  --shadow-sm: 0 1px 2px rgba(14, 17, 24, 0.04);
+  --shadow-md: 0 6px 24px -10px rgba(14, 17, 24, 0.08), 0 1px 3px rgba(14, 17, 24, 0.03);
+  --shadow-lg: 0 20px 50px -12px rgba(14, 17, 24, 0.18);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
 }
 
 [data-theme="dark"] {
   --bg: #0b1120;
+  --grid-line: rgba(148, 163, 184, 0.08);
   --surface: #111827;
   --surface-subtle: #1e293b;
   --surface-elevated: #172033;
@@ -67,8 +73,11 @@
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
+  --ink: #f1f5f9;
+  --ink-fg: #0f172a;
+
+  --accent: #8b82f8;
+  --accent-hover: #a59ffa;
   --accent-soft: rgba(99, 102, 241, 0.16);
   --accent-border: rgba(129, 140, 248, 0.45);
 
@@ -115,7 +124,11 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
