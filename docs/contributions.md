@@ -13,6 +13,11 @@ Done:
 Planned: API routes, PII masker, quote verifier, reply diff engine.
 
 Done:
+- Express API gateway (`server/src/app.js`, `server/server.js`, `server/src/routes/api.js`) with `GET /api/health`, `POST /api/analyze`, `POST /api/reply-update` *(optional `POST /api/export-pdf` deferred to last)*.
+- Ajv 2020-12 contract validation (`server/src/config/validator.js`), exact-match CORS limited to `FRONTEND_ORIGIN`, `200kb` JSON limit, unified `ErrorResponse` handler, `X-Content-Type-Options: nosniff`, `trust proxy`, `express-rate-limit` on POST routes, and startup `validateRequiredEnv()` (including `INTERNAL_API_SECRET` >= 32 chars when `NODE_ENV=production`).
+- Deterministic `piiMasker.js` (URLs, emails, Indian & international phones, collision safety, immutable `restore()`), `quoteVerifier.js` (char-by-char UTF-16 normalization map, word boundaries, placeholder expansion, auto-downgrade, number-grounding guard, reusable `verifyContradictionsAndQuestions` with dedup), `aiClient.js` (`X-Internal-Secret`, `AbortSignal.timeout(15000)`), and `replyDiffEngine.js` (number-grounding guard on `new_value`, `current_brief` bounds: max 50 items / 20 contradictions / 1000-char strings).
+- Automated `node:test` suites in `server/tests/` (zero raw request/PII logging audited).
+- Dependencies added in `server/`: `ajv`, `ajv-formats`, `express-rate-limit`.
 
 ## Varad Gaikwad (Research, AI Evaluation, Export)
 
@@ -32,7 +37,7 @@ Done:
 |---|---|---|
 | ChatGPT, Claude, Gemini | Round 1 brainstorming and proposal structure | All four |
 | Claude | Drafts of repo structure, Git workflow, AI context files, contracts, docs templates | |
-| (add coding tools used in Round 2) | | |
+| Antigravity (Gemini) | Round 2 `server/` implementation, tests, hardening, and `contracts/` `ProposedQuestion` update | Ayush Nirmal |
 
 Templates or code written before the build window:
 

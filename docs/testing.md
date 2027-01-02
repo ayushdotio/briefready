@@ -21,4 +21,5 @@ Get permission before quoting anyone. Keep internal team responses separate from
 
 ## Known limitations
 
-- Only emails, phone numbers and URLs are masked.
+- Only emails, phone numbers and URLs are masked before calling the LLM; client names, addresses, account details, passwords, and API keys pasted by users are **not** masked. *(Action for Frontend / Prakhar: show a clear warning before pasting not to include passwords or keys, and remind users to review every confirmed item.)*
+- Deterministic quote verification is substring-based and does not understand negation (for example, `"need a blog"` still matches inside `"I do not need a blog"`). Users must review each confirmed item alongside the original wording.
