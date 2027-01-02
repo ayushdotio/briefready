@@ -24,6 +24,19 @@ Done:
 Planned: golden dataset, runner, user research, PDF export.
 
 Done:
+- Created a 15-case golden dataset with three cases each across ultra-vague, contradictory, messy-chat/Hinglish, well-specified, and adversarial categories.
+- Created `eval/runner.py` to call the public API and evaluate JSON validity, schema validity, quote grounding, contradiction recall, and latency.
+- Implemented independent source-quote verification against the original input, including UTF-16 offset checking.
+- Committed and pushed the evaluation files in commit `153ed1f` on branch `feature/eval-golden-dataset`.
+- Successfully checked Python syntax.
+
+Pending:
+- End-to-end execution against the real API across all 15 cases.
+- Saving dated evaluation results in `eval/results/`.
+- Documenting internal team pilot survey evidence (n = 3) and any external responses separately.
+- Optional PDF export using ReportLab.
+
+| ChatGPT | Assistance with evaluation dataset planning, Python runner drafting and debugging | Review pending |
 
 ## Prakhar Raj (Frontend and UX)
 
